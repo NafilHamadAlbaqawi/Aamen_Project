@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Aamen WP10 - آمن",
+  "name": "Aamen - آمن",
   "version": "1.2.0",
   "description": "Ask Aamen about analyzed terms and import PDF terms alongside existing privacy and PDPL checks.",
   "permissions": [
