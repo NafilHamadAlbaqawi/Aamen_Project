@@ -1,64 +1,241 @@
-# Aamen_Project
-AI-Powered chrome extension for T&amp;C analysis and KSA PDPL compliance.
+# Aamen (آمن)
 
-Aamen (آمن) is a Chrome extension that reads a website's Terms and Conditions, finds risky clauses with AI,
-checks them against Saudi PDPL references, and shows a summary and a safety rating (Safe / Moderate / High Risk)
-that follows the user's own privacy preferences. English and Arabic.
+**AI-Powered Chrome Extension for Terms and Conditions Analysis and Saudi PDPL Compliance**
 
-| Folder | Contents |
+## About the Project
+
+Aamen is our graduation project, developed to help users understand the Terms and Conditions and Privacy Policies of websites more easily.
+
+Most websites have long policies that can be difficult to read and understand. Many users agree to these policies without knowing what information is collected or how their personal data might be used.
+
+Our idea was to develop a Chrome extension that uses Artificial Intelligence (AI) to read these policies, summarize the important information, identify possible privacy risks, and check them against Saudi Arabia's Personal Data Protection Law (PDPL).
+
+The extension also gives each policy a safety rating based on the risks found and the user's privacy preferences.
+
+Aamen supports both English and Arabic.
+
+## Main Features
+
+**1. AI Policy Summarization**
+
+Aamen uses AI to analyze website Terms and Conditions and Privacy Policies. It provides a shorter summary so users can understand the main points without reading the entire document.
+
+**2. Risk Detection**
+
+The system identifies clauses that may involve privacy risks, such as personal data sharing, tracking, and data collection.
+
+**3. Safety Rating**
+
+After analyzing a policy, Aamen gives it one of three safety ratings:
+
+- Safe
+- Moderate
+- High Risk
+
+The rating helps users understand the overall level of risk in the policy.
+
+**4. Saudi PDPL Checking**
+
+Aamen compares relevant parts of the policy with references from the Saudi Personal Data Protection Law (PDPL). This helps users identify possible privacy compliance concerns.
+
+**5. User Preferences**
+
+Users can choose their privacy preferences based on what they are comfortable accepting. These preferences are saved and considered during future analyses.
+
+**6. English and Arabic Support**
+
+The extension supports both English and Arabic, allowing users to change the language of the interface and analysis results.
+
+**7. Analysis Caching**
+
+Aamen uses SQLite to save previous analysis results. When the same analysis is requested again with the same settings, the system can reuse the saved result instead of making another AI request.
+
+**8. PDF Analysis**
+
+Users can import PDF documents containing Terms and Conditions or Privacy Policies and analyze their content using Aamen.
+
+**9. Ask Aamen**
+
+This feature allows users to ask questions about a policy they have analyzed. It helps them understand specific parts of the document in more detail.
+
+## Technologies Used
+
+We used the following technologies to develop the project:
+
+| Technology | Purpose |
 |---|---|
-| `extension/` | Chrome extension (Manifest V3): content script (WP1), service worker (WP2), pop-up (WP7) |
-| `backend/` | FastAPI server: AI analysis (WP3), prompts (WP4), PDPL checker (WP5), SQLite preferences and cache (WP6) |
-| `tests/` | Offline tests for every work package, the WP8 service worker tests and the live browser test |
-| `docs/` | Work package reports, screenshots and logs. Start with [`docs/WP8-integration.md`](docs/WP8-integration.md) |
+| Python | Backend development |
+| FastAPI | Communication between the extension and backend |
+| JavaScript | Chrome extension functionality |
+| HTML and CSS | Extension interface and design |
+| OpenAI API | AI analysis, summaries, and questions |
+| SQLite | Saving user preferences and analysis results |
+| Google Chrome | Running the extension |
+| VS Code | Development and testing |
 
-## 1. Run the backend
+## Project Structure
 
-Needs Python 3.12. If `pip install` fails with *"filename or extension is too long"*, create the virtual
-environment in a shorter folder (see WP4 issue I-12).
+The project is divided into four main folders:
 
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
+| Folder | Description |
+|---|---|
+| `extension/` | Contains the Chrome extension files, including the popup interface, background service worker, and content script. |
+| `backend/` | Contains the FastAPI server, AI analysis, PDPL checking, user preferences, and SQLite database code. |
+| `tests/` | Contains the test files used to check the different project features and integration. |
+| `docs/` | Contains project documentation, testing reports, screenshots, and integration details. |
+
+The main backend file is `backend/main.py`, and the Chrome extension configuration is in `extension/manifest.json`.
+
+## How to Run Aamen
+
+### 1. Requirements
+
+Before running the project, make sure the following are installed:
+
+- Python 3.12 or newer
+- Google Chrome
+- Visual Studio Code
+- Python extension for VS Code
+- Required Python libraries
+- An OpenAI API key
+- An internet connection for AI analysis
+
+Node.js 18 or newer is also required for the JavaScript service worker tests.
+
+### 2. Backend Setup
+
+1. Download the project from GitHub.
+2. Extract the project folder.
+3. Open the folder in VS Code.
+4. Create a Python virtual environment.
+5. Install the required Python libraries from `backend/requirements.txt`.
+6. Configure the OpenAI API key on the computer running the backend.
+7. Start the FastAPI server.
+
+To install the required Python libraries, use:
+
+```bash
 pip install -r backend/requirements.txt
-$env:OPENAI_API_KEY = "sk-..."          # keep the key on the server only, never in the extension
+```
+
+To start the backend, use:
+
+```bash
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Check it at <http://127.0.0.1:8000/health> or the API docs at <http://127.0.0.1:8000/docs>.
-Optional settings: `OPENAI_MODEL` (default `gpt-4o-2024-08-06`) and `AAMEN_DB_PATH` (default
-`backend/database/aamen.sqlite3`, created automatically and not committed).
+Once the server is running, open:
 
-## 2. Load the extension
+http://127.0.0.1:8000/health
 
-1. Open `chrome://extensions` and switch on **Developer mode**.
-2. Click **Load unpacked** and choose the `extension` folder.
-3. Pin Aamen, open a website's Terms or Privacy page and click **Analyze this page**.
+If the server is working, a JSON response will appear with the service status.
 
-The extension uses `http://127.0.0.1:8000` by default and needs no extra permission for it. For a backend on
-another computer, open **Server settings** in the pop-up, enter its address (for example
-`http://192.168.1.5:8000`) and allow access when Chrome asks.
+The API documentation can also be viewed at:
 
-Preferences are in the **Preferences** tab: choose what you accept and press **Save preferences**. Saved
-preferences are used in every new analysis. If a site can't be read, use the **Paste** tab.
+http://127.0.0.1:8000/docs
 
-## 3. Tests
+**Important:** The OpenAI API key must be configured using the `OPENAI_API_KEY` environment variable.
 
-```powershell
-pip install httpx                       # needed by FastAPI's test client
-python run_wp8_tests.py                 # all offline tests (WP4-WP8) + service worker tests, needs Node.js 18+
-```
+### 3. Installing the Chrome Extension
 
-No API key is needed and no OpenAI request is made. The live browser test with the real model is described in
-[`tests/wp8_e2e/README.md`](tests/wp8_e2e/README.md).
+1. Open Google Chrome.
+2. Go to `chrome://extensions`.
+3. Enable **Developer mode**.
+4. Click **Load unpacked**.
+5. Select the `extension` folder from the project.
+6. The Aamen extension should appear in Chrome.
+7. Pin the extension to the browser toolbar.
 
-## 4. Evaluation (WP9)
+The default backend address is:
 
-The analysis is measured against 10 documents with expected results (`tests/wp9_eval/corpus.json`).
-Too severe and too lenient both count as errors. Results and method: [`docs/WP9-testing.md`](docs/WP9-testing.md).
+`http://127.0.0.1:8000`
 
-```powershell
-$env:OPENAI_API_KEY = "sk-..."
-python tests/wp9_eval/run_eval.py --tag mytest     # about 0.03 USD per document; stops before a usage limit
-python tests/wp9_eval/score.py baseline mytest     # no API calls
-```
+If the backend is running on another computer, its address can be changed through the extension's Server Settings.
+
+### 4. Using Aamen
+
+After installing the extension and starting the backend:
+
+1. Open a website containing Terms and Conditions or a Privacy Policy.
+2. Click the Aamen extension icon.
+3. Select **Analyze this page**.
+4. The extension reads the available policy text and sends it to the backend.
+5. The backend processes the text using AI and checks relevant privacy issues against PDPL references.
+6. The results are displayed in the extension, including the summary, risks, and safety rating.
+
+Users can also change their privacy preferences, switch between English and Arabic, paste policy text manually, import a PDF, or ask questions using Ask Aamen.
+
+## Testing
+
+During development, we divided the project into different work packages (WPs). Each work package focused on a specific part of the system.
+
+We tested the backend, Chrome extension, AI analysis, PDPL checking, preferences, caching, and the connection between the different components.
+
+We also performed integration tests to check how the extension and backend work together.
+
+The testing files can be found in the `tests/` folder.
+
+Some important testing documents are:
+
+- `docs/WP8-integration.md` — System integration.
+- `docs/WP9-testing.md` — AI analysis evaluation.
+- `tests/wp8_e2e/README.md` — Browser testing instructions.
+
+### AI Evaluation
+
+For WP9, we evaluated the analysis using a dataset of 10 documents with expected results.
+
+The purpose was to check whether the system could identify the correct level of risk without rating policies too strictly or too leniently.
+
+The evaluation dataset is located in:
+
+`tests/wp9_eval/corpus.json`
+
+The evaluation scripts and previous results are also included in the project.
+
+## Database
+
+Aamen uses SQLite to store user preferences and cached analysis results.
+
+The database is located in:
+
+`backend/database/aamen.sqlite3`
+
+The system can create the database automatically when needed.
+
+We chose SQLite because it is simple to use and does not require a separate database server for our project.
+
+## Project Limitations
+
+Although Aamen provides useful information about website policies, there are some limitations.
+
+The accuracy of the results depends on the policy text and the AI model. Some websites may also prevent the extension from reading their policy content correctly.
+
+PDF analysis works with documents containing extractable text, but scanned documents may not be read correctly.
+
+The PDPL checking feature is intended to help users understand possible compliance issues. It is not an official legal assessment.
+
+## Future Improvements
+
+There are several improvements that could be added to Aamen in the future, such as supporting more languages, improving the accuracy of risk detection, supporting scanned PDF documents, and expanding the privacy law checking feature to include other countries.
+
+## Project Team
+
+Aamen was developed as part of **CS-489 Senior Project II**.
+
+**Team Members:**
+- Ahmed Abukadra
+- Abdullah Alasker
+- Nafil Albaqawi
+- Johar Ali
+- Mazen Muhalhil
+
+**Project Supervisor:** Dr. Saeed AlQarni
+
+## Conclusion
+
+Through this project, we wanted to make Terms and Conditions and Privacy Policies easier for people to understand.
+
+Aamen combines AI analysis, risk detection, Saudi PDPL checking, and user privacy preferences in one Chrome extension.
+
+Our main goal was to create a tool that helps users become more aware of how websites handle their personal information before they agree to the terms.
